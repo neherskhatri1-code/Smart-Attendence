@@ -1,0 +1,64 @@
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.openById(
+      "113QwoDp5glryGHqW-iwPpGh0Apvbap6IFdZuCjBkCaA"
+    );
+
+    const attendance = ss.getSheetByName("Sheet1");
+    const students = ss.getSheetByName("Students");
+
+    if (!attendance || !students) {
+      throw new Error("Sheet1 or Students sheet not found");
+    }
+
+    const uid = String(e.parameter.uid || "")
+      .toUpperCase()
+      .trim();
+
+    if (!uid) {
+      throw new Error("UID is missing");
+    }
+
+    // Find student in 'Students' tab (Column A: Name, Column B: UID)
+    const data = students.getDataRange().getValues();
+    let studentName = "";
+
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][1]).toUpperCase().trim() === uid) {
+        studentName = data[i][0];
+        break;
+      }
+    }
+
+    if (!studentName) {
+      throw new Error("Student not found: " + uid);
+    }
+
+    // Get current date and time in Asia/Kathmandu
+    const timezone = "Asia/Kathmandu";
+    const now = new Date();
+    const date = Utilities.formatDate(now, timezone, "dd/MM/yyyy");
+    const time = Utilities.formatDate(now, timezone, "hh:mm:ss a");
+
+    // Prevent duplicate attendance on the same day
+    const records = attendance.getDataRange().getValues();
+    for (let i = 1; i < records.length; i++) {
+      const oldUID = String(records[i][1]).toUpperCase().trim();
+      const oldDate =
+        records[i][2] instanceof Date
+          ? Utilities.formatDate(records[i][2], timezone, "dd/MM/yyyy")
+          : String(records[i][2]).trim();
+
+      if (oldUID === uid && oldDate === date) {
+        return ContentService.createTextOutput("Already marked present today");
+      }
+    }
+
+    // Save attendance in Google Sheets
+    attendance.appendRow([studentName, uid, date, time, "Present"]);
+
+    return ContentService.createTextOutput("Attendance saved");
+  } catch (error) {
+    return ContentService.createTextOutput("ERROR: " + error.message);
+  }
+}
