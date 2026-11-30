@@ -14,7 +14,7 @@ GOOGLE_URL = "https://script.google.com/macros/s/AKfycbz9z3GxHudhhaqsKp_7sjfX8-B
 
 # Gmail SMTP Settings (Test Mode: Sending from and to the same address)
 SENDER_EMAIL = "nehers928@gmail.com"
-APP_PASSWORD = "qnnx xcne ajyl hpzk"
+APP_PASSWORD = "enter your secret"
 TEST_PARENT_EMAIL = "nehers928@gmail.com"
 
 # Student lookup for email personalization
